@@ -1,0 +1,12 @@
+# Binários gerados pela compilação
+/mini-shell
+/teste_executor
+# gerado pela tarefa de build do VS Code (compila só o arquivo aberto)
+/src/main
+
+# Arquivos objeto
+*.o
+
+# Core dumps e relatórios do valgrind
+core
+vgcore.*

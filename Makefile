@@ -1,0 +1,48 @@
+# Makefile do mini-shell
+#
+#   make         compila o shell (gera ./mini-shell)
+#   make run     compila e executa o shell
+#   make teste   compila e roda os testes do executor
+#   make clean   apaga os binários e os arquivos .o
+#
+# Para adicionar um módulo novo (ex.: parser.c), inclua-o em SRCS e
+# declare de quais .h ele depende em "Dependências de cabeçalhos".
+
+CC       = gcc
+CFLAGS   = -std=c11 -Wall -Wextra -g
+# _POSIX_C_SOURCE libera as funções POSIX (fork, execvp, waitpid...) com -std=c11.
+CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Isrc
+
+ALVO  = mini-shell
+SRCS  = src/main.c src/executor.c
+OBJS  = $(SRCS:.c=.o)
+TESTE = teste_executor
+
+.PHONY: all run teste clean
+
+all: $(ALVO)
+
+# Liga todos os .o em um único executável.
+$(ALVO): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS)
+
+# Compila cada .c no seu .o correspondente.
+src/%.o: src/%.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+# Dependências de cabeçalhos: se o .h mudar, o .o é recompilado.
+# (quando o main.c passar a incluir executor.h/parser.h, acrescente aqui)
+src/executor.o: src/executor.h
+
+run: $(ALVO)
+	./$(ALVO)
+
+# Testes do executor: não dependem do parser nem do main.c.
+$(TESTE): tests/teste_executor.c src/executor.o src/executor.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_executor.c src/executor.o
+
+teste: $(TESTE)
+	./$(TESTE)
+
+clean:
+	rm -f $(OBJS) $(ALVO) $(TESTE)

@@ -1,3 +1,4 @@
+ #include <signal.h>
  #include <unistd.h>
  #include <string.h>
 
@@ -10,6 +11,10 @@
 
  int main(void){
     char linha[TAM_BUFFER];
+
+    /* Ctrl+C envia SIGINT. O shell o ignora para não ser encerrado junto
+     * com o comando; o filho volta ao padrão antes do execvp (executor.c). */
+    signal(SIGINT, SIG_IGN);
 
     while(1){
         escrever(PROMPT);
@@ -25,8 +30,10 @@
         }   
         if(linha[n - 1] == '\n'){
             n--;
-            linha[n] = '\0';
         }
+        /* Termina a string SEMPRE, mesmo sem '\n' no fim (Ctrl+D no meio
+         * da linha ou linha que encheu o buffer); senão strcmp leria lixo. */
+        linha[n] = '\0';
         if(linha[0] == '\0'){
             continue;
         }
