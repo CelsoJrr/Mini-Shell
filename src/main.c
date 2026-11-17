@@ -1,17 +1,3 @@
-/*
- * main.c - Loop principal do mini-shell (responsabilidade da Pessoa A)
- *
- * Fluxo de cada volta do loop:
- *
- *   prompt -> ler_linha() -> parsear_linha() -> é "exit"? -> executar_comando()
- *             (input.c, B)   (parser.c, B)       (aqui)       (executor.c, C)
- *
- * Comandos internos (built-ins) ficam AQUI, no processo pai. Se rodassem no
- * executor (processo filho), um "exit" encerraria só o filho e o shell
- * continuaria vivo; o mesmo vale para um futuro "cd" (chdir mudaria só o
- * diretório do filho).
- */
-
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>  /* errno (usado pelo perror)                  */
@@ -38,8 +24,6 @@ int main(void)
     char linha[TAM_LINHA];       /* linha digitada (o parser altera no lugar) */
     char *argv[MAX_ARGS + 1];    /* palavras do comando, terminado em NULL    */
 
-    /* Ctrl+C envia SIGINT. O shell o ignora para não ser encerrado junto
-     * com o comando; o filho volta ao padrão antes do execvp (executor.c). */
     signal(SIGINT, SIG_IGN);
 
     while (1)
@@ -48,12 +32,12 @@ int main(void)
 
         /* 1) Lê uma linha inteira da entrada padrão. */
         ssize_t n = ler_linha(linha, sizeof(linha));
-        if (n == LER_EOF) /* Ctrl+D com a linha vazia: encerra o shell */
+        if (n == LER_EOF) 
         {
             escrever("\n");
             break;
         }
-        if (n == LER_ERRO) /* read() falhou: errno explica o motivo */
+        if (n == LER_ERRO) 
         {
             perror("mini-shell: read");
             break;
@@ -71,7 +55,7 @@ int main(void)
         if (strcmp(argv[0], "exit") == 0)
             break;
 
-        /* 4) Comando externo: fork + execvp + waitpid (executor.c). O
+        /* 4) Comando externo: fork + execvp + wait (executor.c). O
          *    código de saída não é usado por enquanto (o executor já
          *    mostra as mensagens de erro). */
         executar_comando(argv);

@@ -1,11 +1,3 @@
-/*
- * parser.c - Separação de comandos em palavras (responsabilidade da Pessoa B)
- *
- * Os argumentos usam a memória da linha original, sem alocação dinâmica.
- * Somente espaço e tabulação são separadores; aspas e operadores não têm
- * tratamento especial nesta etapa do projeto.
- */
-
 #include "parser.h"
 
 #include <errno.h>  /* errno, EINTR, EINVAL */

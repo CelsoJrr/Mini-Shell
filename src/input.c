@@ -1,10 +1,3 @@
-/*
- * input.c - Leitura de uma linha com read() (responsabilidade da Pessoa B)
- *
- * Lê um byte por vez para não consumir a próxima linha nem a entrada que
- * um comando filho poderá usar. Não mantém buffer interno entre chamadas.
- */
-
 #include "input.h"
 
 #include <errno.h>  /* errno, EINTR, EINVAL */
@@ -57,7 +50,7 @@ ssize_t ler_linha(char *buf, size_t tam)
         if (n < 0)
         {
             if (errno == EINTR)
-                continue; /* O sinal não significa que a entrada acabou. */
+                continue; 
             buf[0] = '\0';
             return LER_ERRO;
         }
@@ -66,7 +59,7 @@ ssize_t ler_linha(char *buf, size_t tam)
         {
             if (usados == 0 && !longa)
                 return LER_EOF;
-            break; /* Entrega também a última linha sem '\n'. */
+            break; 
         }
 
         if (caractere == '\n')
@@ -79,8 +72,6 @@ ssize_t ler_linha(char *buf, size_t tam)
         }
         else
         {
-            /* Continua lendo sem escrever: a próxima chamada deve começar
-             * na próxima linha, nunca no restante de um comando truncado. */
             longa = 1;
         }
     }
