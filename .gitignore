@@ -1,6 +1,7 @@
 # Binários gerados pela compilação
 /mini-shell
 /teste_executor
+/tests/teste_parser
 # gerado pela tarefa de build do VS Code (compila só o arquivo aberto)
 /src/main
 

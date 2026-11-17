@@ -3,6 +3,7 @@
 #   make         compila o shell (gera ./mini-shell)
 #   make run     compila e executa o shell
 #   make teste   compila e roda os testes do executor
+#   make teste_parser   compila e roda os testes de leitura e parser
 #   make clean   apaga os binários e os arquivos .o
 #
 # Para adicionar um módulo novo (ex.: parser.c), inclua-o em SRCS e
@@ -17,8 +18,9 @@ ALVO  = mini-shell
 SRCS  = src/main.c src/input.c src/parser.c src/executor.c
 OBJS  = $(SRCS:.c=.o)
 TESTE = teste_executor
+TESTE_PARSER = tests/teste_parser
 
-.PHONY: all run teste clean
+.PHONY: all run teste teste_parser clean
 
 all: $(ALVO)
 
@@ -46,5 +48,12 @@ $(TESTE): tests/teste_executor.c src/executor.o src/executor.h
 teste: $(TESTE)
 	./$(TESTE)
 
+# Testes da Parte B: não dependem do executor nem do main.c.
+$(TESTE_PARSER): tests/teste_parser.c src/input.o src/parser.o src/input.h src/parser.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_parser.c src/input.o src/parser.o
+
+teste_parser: $(TESTE_PARSER)
+	./$(TESTE_PARSER)
+
 clean:
-	rm -f $(OBJS) $(ALVO) $(TESTE)
+	rm -f $(OBJS) $(ALVO) $(TESTE) $(TESTE_PARSER)

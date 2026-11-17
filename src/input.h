@@ -1,25 +1,26 @@
 /*
- * input.h - Interface da leitura de linha (responsabilidade da Pessoa B)
- *
- * Contrato combinado com a Pessoa A (main.c). Se mudar algo aqui, avise A.
+ * input.h - Interface de leitura da entrada (responsabilidade da Pessoa B)
  */
 
 #ifndef INPUT_H
 #define INPUT_H
 
-#include <sys/types.h> /* ssize_t, size_t */
+#include <sys/types.h>
 
-#define TAM_LINHA 1024 /* tamanho do buffer da linha, incluindo o '\0' */
-
-#define LER_EOF  (-1)  /* Ctrl+D sem nada digitado */
-#define LER_ERRO (-2)  /* read() falhou; errno diz o motivo */
+#define TAM_LINHA 1024
+#define LER_EOF  (-1)
+#define LER_ERRO (-2)
 
 /*
- * Lê UMA linha da entrada padrão usando read().
- * Guarda em buf sem o '\n' final e SEMPRE termina com '\0'.
- * Retorno: >= 0 número de caracteres da linha (0 = linha vazia)
- *          LER_EOF ou LER_ERRO
+ * Lê uma linha de stdin com read(), sem guardar o '\n' final.
+ * buf deve apontar para um buffer de tam bytes, incluindo o '\0'.
+ * Retorno: >= 0 = caracteres guardados; LER_EOF = EOF sem texto;
+ *          LER_ERRO = falha de leitura (errno informa a causa).
+ * Linha longa: descarta até '\n' ou EOF, avisa no stderr e retorna 0.
+ * Linha vazia também retorna 0; cabe ao chamador ignorá-la.
+ * Com buf válido e tam > 0, a string sempre fica terminada em '\0';
+ * em caso de erro, fica vazia. buf NULL ou tam zero causam EINVAL.
  */
 ssize_t ler_linha(char *buf, size_t tam);
 
-#endif /* INPUT_H */
+#endif
