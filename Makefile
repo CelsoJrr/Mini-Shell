@@ -14,7 +14,7 @@ CFLAGS   = -std=c11 -Wall -Wextra -g
 CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Isrc
 
 ALVO  = mini-shell
-SRCS  = src/main.c src/executor.c
+SRCS  = src/main.c src/input.c src/parser.c src/executor.c
 OBJS  = $(SRCS:.c=.o)
 TESTE = teste_executor
 
@@ -31,7 +31,9 @@ src/%.o: src/%.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 # Dependências de cabeçalhos: se o .h mudar, o .o é recompilado.
-# (quando o main.c passar a incluir executor.h/parser.h, acrescente aqui)
+src/main.o:     src/input.h src/parser.h src/executor.h
+src/input.o:    src/input.h
+src/parser.o:   src/parser.h
 src/executor.o: src/executor.h
 
 run: $(ALVO)
